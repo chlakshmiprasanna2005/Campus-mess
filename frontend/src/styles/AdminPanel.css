@@ -1,0 +1,30 @@
+.admin-header {
+  margin-bottom: 20px;
+}
+
+.admin-summary-strip {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.admin-summary-strip > div {
+  background: var(--mq-card);
+  border: 1px solid var(--mq-border);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  min-width: 110px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-summary-strip strong {
+  display: block;
+  font-size: 1.3rem;
+  color: var(--mq-green-900);
+}
+
+.admin-summary-strip span {
+  font-size: 0.75rem;
+  color: var(--mq-ink-soft);
+}

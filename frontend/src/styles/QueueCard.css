@@ -1,0 +1,88 @@
+.queue-card {
+  background: var(--mq-green-900);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.queue-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #9fd6b8;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.queue-card-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: mq-pulse 1.6s infinite ease-in-out;
+}
+
+@keyframes mq-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.queue-card-wait {
+  font-family: 'Georgia', serif;
+  font-size: 3rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.queue-card-unit {
+  font-size: 1rem;
+  font-weight: 400;
+  margin-left: 6px;
+  color: #b9d9c8;
+}
+
+.queue-card-label {
+  color: #b9d9c8;
+  font-size: 0.85rem;
+  margin: 6px 0 18px;
+}
+
+.queue-card-stats {
+  display: flex;
+  gap: 24px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.queue-card-stats strong {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.queue-card-stats span {
+  font-size: 0.75rem;
+  color: #a9c6b8;
+}
+
+.queue-card-mood {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.queue-card-mood--good { color: #86efac; }
+.queue-card-mood--medium { color: #fde68a; }
+.queue-card-mood--busy { color: #fca5a5; }
+.queue-card-mood--neutral { color: #b9d9c8; }
+
+.queue-card-error {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: #fca5a5;
+}

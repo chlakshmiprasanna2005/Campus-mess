@@ -1,0 +1,115 @@
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.kanban-column {
+  background: #eef1ec;
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  min-height: 300px;
+}
+
+.kanban-column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: var(--mq-green-900);
+  font-size: 0.9rem;
+  padding: 4px 6px 12px;
+}
+
+.kanban-count {
+  background: #fff;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 0.75rem;
+  color: var(--mq-ink-soft);
+}
+
+.kanban-column-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kanban-empty {
+  text-align: center;
+  color: #9aa39c;
+  font-size: 0.8rem;
+  padding: 20px 0;
+}
+
+.kanban-order-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kanban-order-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+
+.kanban-order-token {
+  font-weight: 700;
+  color: var(--mq-green-900);
+}
+
+.kanban-order-time {
+  color: var(--mq-ink-soft);
+}
+
+.kanban-order-student {
+  font-size: 0.82rem;
+  color: var(--mq-ink-soft);
+  margin: 0 0 6px;
+}
+
+.kanban-order-items {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
+.kanban-order-notes {
+  font-size: 0.76rem;
+  font-style: italic;
+  color: var(--mq-amber-600);
+  margin: 0 0 8px;
+}
+
+.kanban-order-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.kanban-btn-advance {
+  flex: 1;
+  background: var(--mq-green-700);
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.kanban-btn-cancel {
+  background: #fee2e2;
+  color: var(--mq-red-600);
+  font-size: 0.78rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .kanban-board {
+    grid-template-columns: 1fr;
+  }
+}

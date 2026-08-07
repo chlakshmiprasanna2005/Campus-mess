@@ -1,0 +1,11 @@
+.app-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+@media (max-width: 640px) {
+  .app-main {
+    padding: 16px 14px 48px;
+  }
+}

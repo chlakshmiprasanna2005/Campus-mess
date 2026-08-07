@@ -1,0 +1,113 @@
+.menu-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.menu-tab {
+  background: var(--mq-card);
+  border: 1px solid var(--mq-border);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--mq-ink-soft);
+}
+
+.menu-tab--active {
+  background: var(--mq-green-700);
+  color: #fff;
+  border-color: var(--mq-green-700);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.menu-item-card {
+  background: var(--mq-card);
+  border: 1px solid var(--mq-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.menu-item-top h3 {
+  font-size: 1.02rem;
+  font-family: 'Segoe UI', sans-serif;
+  color: var(--mq-ink);
+}
+
+.menu-item-price {
+  font-weight: 700;
+  color: var(--mq-green-700);
+  white-space: nowrap;
+}
+
+.menu-item-desc {
+  color: var(--mq-ink-soft);
+  font-size: 0.83rem;
+  margin: 6px 0;
+}
+
+.menu-item-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--mq-ink-soft);
+  margin: 8px 0 14px;
+}
+
+.menu-item-add {
+  margin-top: auto;
+  background: var(--mq-green-100);
+  color: var(--mq-green-700);
+  font-weight: 600;
+  padding: 9px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+}
+
+.menu-item-add:hover {
+  background: var(--mq-green-600);
+  color: #fff;
+}
+
+.menu-item-qty {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--mq-green-700);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.menu-item-qty button {
+  background: transparent;
+  color: #fff;
+  font-size: 1.1rem;
+  padding: 8px 16px;
+}
+
+.menu-item-qty span {
+  color: #fff;
+  font-weight: 600;
+}
+
+.menu-empty {
+  color: var(--mq-ink-soft);
+  padding: 40px 0;
+  text-align: center;
+}

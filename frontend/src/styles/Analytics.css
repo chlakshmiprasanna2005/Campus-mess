@@ -1,0 +1,128 @@
+.analytics-section {
+  background: var(--mq-card);
+  border: 1px solid var(--mq-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.analytics-section h2 {
+  font-size: 1.05rem;
+  margin-bottom: 16px;
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 160px;
+}
+
+.bar-chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.bar-chart-bar {
+  width: 100%;
+  background: var(--mq-green-600);
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+}
+
+.bar-chart-label {
+  font-size: 0.65rem;
+  color: var(--mq-ink-soft);
+  margin-top: 6px;
+}
+
+.popular-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.popular-item-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 70px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+
+.popular-item-bar-track {
+  background: #eef1ec;
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.popular-item-bar-fill {
+  height: 100%;
+  background: var(--mq-amber-600);
+  border-radius: 999px;
+}
+
+.popular-item-qty {
+  text-align: right;
+  color: var(--mq-ink-soft);
+}
+
+.fulfillment-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.fulfillment-stat {
+  background: #f4f6f2;
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+
+.fulfillment-stat strong {
+  display: block;
+  font-size: 1.4rem;
+  color: var(--mq-green-900);
+}
+
+.fulfillment-stat span {
+  font-size: 0.72rem;
+  color: var(--mq-ink-soft);
+}
+
+.fulfillment-stat--total {
+  background: var(--mq-green-100);
+}
+
+.analytics-sample-size {
+  font-size: 0.75rem;
+  color: var(--mq-ink-soft);
+  margin-top: 10px;
+}
+
+.analytics-empty {
+  color: var(--mq-ink-soft);
+  font-size: 0.85rem;
+}
+
+.analytics-loading {
+  padding: 60px 0;
+  text-align: center;
+  color: var(--mq-ink-soft);
+}
+
+@media (max-width: 700px) {
+  .popular-item-row {
+    grid-template-columns: 100px 1fr 50px;
+  }
+  .fulfillment-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
