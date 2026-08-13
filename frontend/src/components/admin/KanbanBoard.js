@@ -1,88 +1,260 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import api from '../../api/axios';
-import OrderCard from './OrderCard';
-import '../../styles/KanbanBoard.css';
+import React, { useEffect, useState, useCallback } from "react";
+import api from "../../api/axios";
+import OrderCard from "./OrderCard";
+import "../../styles/KanbanBoard.css";
 
 const COLUMNS = [
-  { key: 'pending', title: 'Pending' },
-  { key: 'preparing', title: 'Preparing' },
-  { key: 'ready', title: 'Ready' },
-  { key: 'collected', title: 'Collected' },
+    {
+        key: "pending",
+        title: "Pending"
+    },
+    {
+        key: "preparing",
+        title: "Preparing"
+    },
+    {
+        key: "ready",
+        title: "Ready"
+    },
+    {
+        key: "collected",
+        title: "Collected"
+    }
 ];
 
 const KanbanBoard = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-  const fetchOrders = useCallback(async () => {
-    // pull everything relevant to today's board in one go
-    const { data } = await api.get('/orders', {
-      params: { status: 'pending,preparing,ready,collected' },
-    });
-    setOrders(data);
-    setLoading(false);
-  }, []);
+    const fetchOrders = useCallback(async () => {
+        try {
+            const { data } = await api.get("/orders", {
+                params: {
+                    status: "pending,preparing,ready,collected"
+                }
+            });
 
-  useEffect(() => {
-    fetchOrders();
-    // Short-poll the board every 10s so new pre-orders show up automatically
-    const id = setInterval(fetchOrders, 10000);
-    return () => clearInterval(id);
-  }, [fetchOrders]);
+            /*
+             * Backend response:
+             *
+             * {
+             *   success: true,
+             *   count: ...,
+             *   orders: [...]
+             * }
+             */
 
-  const handleAdvance = async (orderId, nextStatus) => {
-    // optimistic update for a snappier feel
-    setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, status: nextStatus } : o)));
-    try {
-      await api.patch(`/orders/${orderId}/status`, { status: nextStatus });
-    } catch (err) {
-      fetchOrders(); // rollback by re-syncing with the server
-      alert(err.response?.data?.message || 'Could not update order status');
-    }
-  };
+            setOrders(
+                Array.isArray(data.orders)
+                    ? data.orders
+                    : []
+            );
 
-  const handleCancel = async (orderId) => {
-    if (!window.confirm('Cancel this order?')) return;
-    try {
-      await api.patch(`/orders/${orderId}/status`, { status: 'cancelled' });
-      fetchOrders();
-    } catch (err) {
-      alert(err.response?.data?.message || 'Could not cancel order');
-    }
-  };
+            setError("");
+        } catch (err) {
+            console.error(
+                "Failed to load orders:",
+                err
+            );
 
-  if (loading) return <p>Loading kitchen board...</p>;
+            setError(
+                err.response?.data?.message ||
+                "Could not load orders."
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
-  return (
-    <div className="kanban-board">
-      {COLUMNS.map((col) => {
-        const columnOrders = orders
-          .filter((o) => o.status === col.key)
-          .slice() // avoid mutating state
-          .sort((a, b) => new Date(a.placedAt) - new Date(b.placedAt));
+    useEffect(() => {
+        fetchOrders();
 
-        return (
-          <div key={col.key} className="kanban-column">
-            <div className="kanban-column-header">
-              <span>{col.title}</span>
-              <span className="kanban-count">{columnOrders.length}</span>
-            </div>
-            <div className="kanban-column-body">
-              {columnOrders.length === 0 && <p className="kanban-empty">No orders</p>}
-              {columnOrders.map((order) => (
-                <OrderCard
-                  key={order._id}
-                  order={order}
-                  onAdvance={handleAdvance}
-                  onCancel={handleCancel}
-                />
-              ))}
-            </div>
-          </div>
+        // Check for new orders every 10 seconds
+        const intervalId = setInterval(
+            fetchOrders,
+            10000
         );
-      })}
-    </div>
-  );
+
+        return () => {
+            clearInterval(intervalId);
+        };
+    }, [fetchOrders]);
+
+
+    const handleAdvance = async (
+        orderId,
+        nextStatus
+    ) => {
+
+        // Optimistically update the screen
+        setOrders((currentOrders) =>
+            currentOrders.map((order) =>
+                order._id === orderId
+                    ? {
+                        ...order,
+                        status: nextStatus
+                    }
+                    : order
+            )
+        );
+
+        try {
+
+            await api.patch(
+                `/orders/${orderId}/status`,
+                {
+                    status: nextStatus
+                }
+            );
+
+            // Get the latest data from backend
+            await fetchOrders();
+
+        } catch (err) {
+
+            console.error(
+                "Failed to update order:",
+                err
+            );
+
+            // Restore correct server data
+            await fetchOrders();
+
+            alert(
+                err.response?.data?.message ||
+                "Could not update order status."
+            );
+        }
+    };
+
+
+    const handleCancel = async (orderId) => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to cancel this order?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+
+            await api.patch(
+                `/orders/${orderId}/status`,
+                {
+                    status: "cancelled"
+                }
+            );
+
+            await fetchOrders();
+
+        } catch (err) {
+
+            console.error(
+                "Failed to cancel order:",
+                err
+            );
+
+            alert(
+                err.response?.data?.message ||
+                "Could not cancel order."
+            );
+        }
+    };
+
+
+    if (loading) {
+        return (
+            <div className="kanban-loading">
+                Loading kitchen orders...
+            </div>
+        );
+    }
+
+
+    if (error) {
+        return (
+            <div className="kanban-error">
+                <p>{error}</p>
+
+                <button onClick={fetchOrders}>
+                    Retry
+                </button>
+            </div>
+        );
+    }
+
+
+    return (
+        <div className="kanban-board">
+
+            {COLUMNS.map((column) => {
+
+                const columnOrders = orders
+                    .filter(
+                        (order) =>
+                            order.status === column.key
+                    )
+                    .slice()
+                    .sort(
+                        (a, b) =>
+                            new Date(a.placedAt) -
+                            new Date(b.placedAt)
+                    );
+
+                return (
+                    <div
+                        key={column.key}
+                        className="kanban-column"
+                    >
+
+                        <div className="kanban-column-header">
+
+                            <span>
+                                {column.title}
+                            </span>
+
+                            <span className="kanban-count">
+                                {columnOrders.length}
+                            </span>
+
+                        </div>
+
+
+                        <div className="kanban-column-body">
+
+                            {columnOrders.length === 0 && (
+                                <p className="kanban-empty">
+                                    No orders
+                                </p>
+                            )}
+
+
+                            {columnOrders.map(
+                                (order) => (
+                                    <OrderCard
+                                        key={order._id}
+                                        order={order}
+                                        onAdvance={
+                                            handleAdvance
+                                        }
+                                        onCancel={
+                                            handleCancel
+                                        }
+                                    />
+                                )
+                            )}
+
+                        </div>
+
+                    </div>
+                );
+            })}
+
+        </div>
+    );
 };
 
 export default KanbanBoard;

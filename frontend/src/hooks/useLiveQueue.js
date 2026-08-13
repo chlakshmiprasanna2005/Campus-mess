@@ -1,71 +1,53 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import api from '../api/axios';
+import { useCallback, useEffect, useRef, useState } from "react";
+import api from "../api/axios";
 
-/**
- * useLiveQueue
- * ------------
- * Keeps the "live wait time" card fresh WITHOUT WebSockets.
- *
- * mode: 'poll' (default) -> plain HTTP GET on a setInterval loop, every
- *       `intervalMs` (default 10000 = 10s), hitting GET /api/queue/live.
- *
- * mode: 'sse' -> opens a single Server-Sent-Events connection to
- *       GET /api/queue/stream and lets the server push updates instead.
- *       Useful if you want push-like behaviour without full WebSockets.
- *
- * Both modes expose the same shape: { stats, isLoading, error, refresh }
- */
-const useLiveQueue = ({ mode = 'poll', intervalMs = 10000 } = {}) => {
-  const [stats, setStats] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const intervalRef = useRef(null);
-  const eventSourceRef = useRef(null);
+const useLiveQueue = ({ intervalMs = 10000 } = {}) => {
+    const [stats, setStats] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
 
-  const fetchOnce = useCallback(async () => {
-    try {
-      const { data } = await api.get('/queue/live');
-      setStats(data);
-      setError('');
-    } catch (err) {
-      setError('Could not refresh queue status');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    const intervalRef = useRef(null);
 
-  useEffect(() => {
-    if (mode === 'sse') {
-      const base = api.defaults.baseURL;
-      const es = new EventSource(`${base}/queue/stream`);
-      eventSourceRef.current = es;
-
-      es.onmessage = (event) => {
+    const fetchQueue = useCallback(async () => {
         try {
-          const data = JSON.parse(event.data);
-          setStats(data);
-          setIsLoading(false);
-          setError('');
-        } catch {
-          /* ignore malformed frame */
+            const response = await api.get("/queue/live");
+
+            console.log("Queue API response:", response.data);
+
+            setStats(response.data);
+            setError("");
+        } catch (err) {
+            console.error("Failed to fetch queue:", err);
+
+            setError(
+                err.response?.data?.message ||
+                "Could not refresh queue status"
+            );
+        } finally {
+            setIsLoading(false);
         }
-      };
+    }, []);
 
-      es.onerror = () => {
-        setError('Live connection interrupted, retrying...');
-        // EventSource auto-reconnects on its own; nothing else to do here.
-      };
+    useEffect(() => {
+        // Get the queue immediately
+        fetchQueue();
 
-      return () => es.close();
-    }
+        // Then refresh every 10 seconds
+        intervalRef.current = setInterval(() => {
+            fetchQueue();
+        }, intervalMs);
 
-    // --- default: HTTP short-polling ---
-    fetchOnce(); // fetch immediately on mount so the UI isn't empty
-    intervalRef.current = setInterval(fetchOnce, intervalMs);
-    return () => clearInterval(intervalRef.current);
-  }, [mode, intervalMs, fetchOnce]);
+        return () => {
+            clearInterval(intervalRef.current);
+        };
+    }, [fetchQueue, intervalMs]);
 
-  return { stats, isLoading, error, refresh: fetchOnce };
+    return {
+        stats,
+        isLoading,
+        error,
+        refresh: fetchQueue
+    };
 };
 
 export default useLiveQueue;
